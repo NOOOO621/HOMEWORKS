@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QuizForge</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+    margin: 0;
+}
+
+.app {
+    max-width: 650px;
+    margin: auto;
+    padding: 20px;
+    text-align: center;
+}
+
+input {
+    padding: 12px;
+    width: 80%;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: none;
+    background: #38bdf8;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 15px;
+}
+
+#score, #progress, #streak {
+    margin-top: 10px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>📚 QuizForge</h1>
+    <p>Try: Grade 11 Math, Chemistry, Accounting, Marketing</p>
+
+    <input id="topic" placeholder="Enter topic">
+    <button onclick="startQuiz()">Start Quiz</button>
+
+    <div id="progress"></div>
+    <div id="streak"></div>
+    <div id="quiz"></div>
+    <div id="score"></div>
+</div>
+
+<script>
+
+let questions = [];
+let index = 0;
+let score = 0;
+let streak = 0;
+
+function startQuiz() {
+    const topic = document.getElementById("topic").value.toLowerCase();
+
+    score = 0;
+    index = 0;
+    streak = 0;
+
+    document.getElementById("score").innerHTML = "";
+    document.getElementById("streak").innerHTML = "";
+
+    if (topic.includes("math")) {
+        questions = [
+            {q:"Solve: 2x + 4 = 10",a:["x=3","x=2","x=4","x=5"],c:"x=3"},
+            {q:"3² =",a:["9","6","12","3"],c:"9"},
+            {q:"Slope means?",a:["Rate of change","Area","Angle","Distance"],c:"Rate of change"},
+            {q:"Factor: x² + 5x + 6",a:["(x+2)(x+3)","(x+1)(x+6)","(x+3)(x+3)","(x+2)(x+4)"],c:"(x+2)(x+3)"},
+            {q:"√25 =",a:["5","4","6","7"],c:"5"},
+            {q:"10 - 7 =",a:["3","2","4","1"],c:"3"},
+            {q:"6 × 6 =",a:["36","30","42","40"],c:"36"},
+            {q:"y = mx + b is?",a:["Linear","Quadratic","Exponential","None"],c:"Linear"},
+            {q:"5 + 8 =",a:["13","12","14","15"],c:"13"},
+            {q:"12 ÷ 4 =",a:["3","2","4","6"],c:"3"}
+        ];
+    }
+
+    else if (topic.includes("chem")) {
+        questions = [
+            {q:"Atomic number represents?",a:["Protons","Neutrons","Electrons","Mass"],c:"Protons"},
+            {q:"Neutral pH?",a:["7","0","14","1"],c:"7"},
+            {q:"H2O is?",a:["Water","Oxygen","Hydrogen","Salt"],c:"Water"},
+            {q:"NaCl is?",a:["Salt","Acid","Base","Gas"],c:"Salt"},
+            {q:"CO2 is?",a:["Carbon dioxide","Oxygen","Hydrogen","Nitrogen"],c:"Carbon dioxide"},
+            {q:"O2 is?",a:["Oxygen","Hydrogen","Carbon","Nitrogen"],c:"Oxygen"},
+            {q:"Acid has?",a:["Low pH","High pH","Neutral","Gas"],c:"Low pH"},
+            {q:"Base has?",a:["High pH","Low pH","Neutral","Gas"],c:"High pH"},
+            {q:"HCl is?",a:["Acid","Base","Salt","Gas"],c:"Acid"},
+            {q:"NaOH is?",a:["Base","Acid","Salt","Gas"],c:"Base"}
+        ];
+    }
+
+    else if (topic.includes("account")) {
+        questions = [
+            {q:"Assets = ?",a:["Liabilities + Equity","Revenue - Expenses","Profit","Cash"],c:"Liabilities + Equity"},
+            {q:"Revenue means?",a:["Money earned","Money spent","Debt","Loss"],c:"Money earned"},
+            {q:"Expense means?",a:["Cost","Profit","Income","Asset"],c:"Cost"},
+            {q:"Profit = ?",a:["Revenue - Expenses","Assets - Liabilities","Income + Cost","Cash"],c:"Revenue - Expenses"},
+            {q:"Asset example?",a:["Cash","Debt","Loss","Expense"],c:"Cash"},
+            {q:"Liability example?",a:["Debt","Cash","Profit","Income"],c:"Debt"},
+            {q:"Equity means?",a:["Owner value","Debt","Cost","Loss"],c:"Owner value"},
+            {q:"Income is?",a:["Money in","Money out","Debt","Loss"],c:"Money in"},
+            {q:"Loss is?",a:["Negative profit","Gain","Income","Asset"],c:"Negative profit"},
+            {q:"Capital is?",a:["Owner investment","Debt","Expense","Loss"],c:"Owner investment"}
+        ];
+    }
+
+   else if (topic.includes("marketing")) {
+    questions = [
+        {q:"What are the 4Ps of marketing?",a:["Product, Price, Place, Promotion","People, Process, Physical","Plan, Price, Profit, Promotion","Product, Profit, Plan, People"],c:"Product, Price, Place, Promotion"},
+
+        {q:"What is a product in marketing?",a:["A good or service offered to customers","Only physical items","Only digital items","Only services"],c:"A good or service offered to customers"},
+
+        {q:"What does price refer to?",a:["What customers pay","Where it’s sold","How it’s advertised","Product design"],c:"What customers pay"},
+
+        {q:"What does place refer to?",a:["Where the product is sold","Product design","Advertising","Cost"],c:"Where the product is sold"},
+
+        {q:"What does promotion include?",a:["Advertising and sales strategies","Pricing","Distribution","Production"],c:"Advertising and sales strategies"},
+
+        {q:"What is a target market?",a:["A specific group of consumers","Everyone","Only teens","Only businesses"],c:"A specific group of consumers"},
+
+        {q:"What is demographic segmentation?",a:["Age, gender, income","Lifestyle","Values","Location"],c:"Age, gender, income"},
+
+        {q:"What is geographic segmentation?",a:["Location-based grouping","Age groups","Income levels","Personality"],c:"Location-based grouping"},
+
+        {q:"What is psychographic segmentation?",a:["Lifestyle and interests","Age","Income","Location"],c:"Lifestyle and interests"},
+
+        {q:"What is branding?",a:["Creating a unique identity","Setting price","Choosing location","Selling products"],c:"Creating a unique identity"},
+
+        {q:"What is a brand?",a:["Name/logo that identifies a product","Only a logo","Only a slogan","Only a product"],c:"Name/logo that identifies a product"},
+
+        {q:"What is competition?",a:["Other businesses selling similar products","Customers","Suppliers","Employees"],c:"Other businesses selling similar products"},
+
+        {q:"What is a competitive advantage?",a:["Something that makes a business stand out","Lower price only","More ads","Location only"],c:"Something that makes a business stand out"},
+
+        {q:"What is demand?",a:["Willingness and ability to buy","Supply of goods","Advertising","Pricing"],c:"Willingness and ability to buy"},
+
+        {q:"What is supply?",a:["Amount available for sale","Customer demand","Advertising","Pricing"],c:"Amount available for sale"}
+    ];
+}
+
+    else {
+        questions = [
+            {q:`What is ${topic}?`,a:["A","B","C","D"],c:"A"},
+            {q:`Why is ${topic} important?`,a:["A","B","C","D"],c:"A"},
+            {q:`Example of ${topic}?`,a:["A","B","C","D"],c:"A"}
+        ];
+    }
+
+    showQuestion();
+}
+
+function showQuestion() {
+    if (index >= questions.length) {
+        document.getElementById("quiz").innerHTML = `<h2>🎉 Finished!</h2>`;
+        document.getElementById("score").innerHTML = `Final Score: ${score}/${questions.length}`;
+        return;
+    }
+
+    let q = questions[index];
+
+    document.getElementById("progress").innerHTML = `Question ${index+1}/${questions.length}`;
+
+    document.getElementById("quiz").innerHTML = `
+        <div class="card">
+            <h2>${q.q}</h2>
+            ${q.a.map(ans => `<button onclick="answer('${ans}','${q.c}')">${ans}</button>`).join("")}
+        </div>
+    `;
+}
+
+function answer(ans, correct) {
+    if (ans === correct) {
+        score++;
+        streak++;
+        alert("✅ Correct!");
+    } else {
+        streak = 0;
+        alert("❌ Wrong!");
+    }
+
+    document.getElementById("streak").innerHTML = `🔥 Streak: ${streak}`;
+    index++;
+    showQuestion();
+}
+
+</script>
+
+</body>
+</html>
